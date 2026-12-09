@@ -12,11 +12,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Fix permissions
-        run: |
-          sudo chown -R $USER:$USER ${{ github.workspace }}
-          sudo chmod -R 755 ${{ github.workspace }}
-        continue-on-error: true
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -26,8 +21,6 @@ jobs:
           node-version: 24
       - name: Setup pnpm
         run: npm install -g pnpm@11.11.0
-      - name: Remove node_modules
-        run: rm -rf node_modules
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
       - run: pnpm run compile
