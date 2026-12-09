@@ -43,6 +43,14 @@ jobs:
             echo "is-prerelease=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Publish to npmjs next version
+        if: ${{ steps.package.outputs.is-prerelease == 'true' }}
+        run: npm publish --tag next
+
+      - name: Publish to npmjs
+        if: ${{ steps.package.outputs.is-prerelease == 'false' }}
+        run: npm publish
+
       - name: Create release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,11 +60,3 @@ jobs:
           PRERELEASE_FLAG=""
           if [[ "$IS_PRERELEASE" == "true" ]]; then PRERELEASE_FLAG="--prerelease"; fi
           gh release create "v$VERSION" --target="$GITHUB_SHA" --title="v$VERSION" --generate-notes $PRERELEASE_FLAG
-
-      - name: Publish to npmjs next version
-        if: ${{ steps.package.outputs.is-prerelease == 'true' }}
-        run: npm publish --tag next
-
-      - name: Publish to npmjs
-        if: ${{ steps.package.outputs.is-prerelease == 'false' }}
-        run: npm publish
